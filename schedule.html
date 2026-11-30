@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My schedule - Course Registration</title><link rel="stylesheet" href="style.css"></head>
+<body><script src="app.js"></script>
+<main class="wrap" id="app"></main>
+<script>
+if(shell('sched','student')){var st=me();
+function draw(){var L=st.regs.map(course).filter(Boolean);
+ var h='<div class="pagehead"><div><h1>My schedule</h1><p class="muted">Fall 2026 &middot; '+L.length+' courses &middot; '+credits(st)+' credit hours</p></div><a class="btn" href="courses.html">Add a course</a></div>';
+ if(!L.length){$('#app').innerHTML=h+'<div class="panel empty"><h3>Your schedule is empty</h3><p>Register for courses and they will appear here.</p><p style="margin-top:12px"><a class="btn pri" href="courses.html">Browse courses</a></p></div>';return}
+ $('#app').innerHTML=h+'<div class="panel" style="margin-bottom:16px"><div class="tablewrap" style="padding:0">'+timetable(L)+'</div></div><div class="panel"><header><h2>Course list</h2></header><div class="tablewrap"><table><thead><tr><th>Course</th><th class="hide-s">Instructor</th><th>Time</th><th class="hide-s">Room</th><th></th></tr></thead><tbody>'+L.map(function(c){return'<tr><td><a class="code" href="course.html?code='+c.code+'">'+c.code+'</a><div class="small muted">'+esc(c.name)+'</div></td><td class="hide-s">'+esc(c.instructor)+'</td><td class="small">'+c.days.join(' / ')+'<br>'+fmt(c.start)+' - '+fmt(c.end)+'</td><td class="hide-s">'+esc(c.room)+'</td><td class="r"><button class="btn sm dng" data-d="'+c.code+'">Drop</button></td></tr>'}).join('')+'</tbody></table></div></div>'}
+$('#app').onclick=function(e){var c=e.target.getAttribute('data-d');if(!c)return;if(!confirm('Drop '+c+'?'))return;drop(c);draw();toast('Dropped '+c)};
+draw()}
+</script></body></html>

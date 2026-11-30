@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My profile - Course Registration</title><link rel="stylesheet" href="style.css"></head>
+<body><script src="app.js"></script>
+<main class="wrap" id="app"></main>
+<script>
+if(shell('prof','student')){
+function draw(note,v){var st=me();v=v||{n:st.name,e:st.email};
+ $('#app').innerHTML='<div class="pagehead"><div><h1>My profile</h1><p class="muted">Update your contact details and password</p></div></div>'
+ +'<div class="grid g21" style="align-items:start">'
+ +'<div class="panel"><header><h2>Academic record</h2><span class="tag info">Read only</span></header><div class="body"><dl class="kv"><dt>Student ID</dt><dd class="mono">'+st.id+'</dd><dt>Program</dt><dd>'+esc(st.program)+'</dd><dt>Level</dt><dd>'+st.level+'</dd><dt>Cumulative GPA</dt><dd class="mono">'+st.gpa.toFixed(2)+'</dd><dt>Registered credits</dt><dd class="mono">'+credits(st)+' of '+MAXCR+' hours</dd></dl><p class="hint" style="margin-top:16px">To change your program or level, contact the registrar.</p></div></div>'
+ +'<div class="panel"><header><h2>Account details</h2></header><div class="body"><div id="note">'+(note?'<div class="alert '+note.t+'" role="alert">'+note.m.map(esc).join('<br>')+'</div>':'')+'</div>'
+ +'<form id="pf" novalidate><div class="field"><label for="n">Full name</label><input id="n" value="'+esc(v.n)+'" autocomplete="name"></div>'
+ +'<div class="field"><label for="e">University email</label><input id="e" type="email" value="'+esc(v.e)+'" autocomplete="email"></div>'
+ +'<h3 style="margin:24px 0 12px">Change password</h3>'
+ +'<div class="field"><label for="cp">Current password</label><input id="cp" type="password" autocomplete="current-password"><div class="hint">Needed only if you set a new password.</div></div>'
+ +'<div class="row2"><div class="field"><label for="np">New password</label><input id="np" type="password" autocomplete="new-password"><div class="hint">At least 6 characters.</div></div><div class="field"><label for="rp">Confirm new password</label><input id="rp" type="password" autocomplete="new-password"></div></div>'
+ +'<div class="actions"><button class="btn pri" type="submit">Save changes</button><a class="btn" href="dashboard.html">Cancel</a></div></form></div></div></div>';
+ $('#pf').onsubmit=function(ev){ev.preventDefault();var st=me(),n=$('#n').value.trim(),e=$('#e').value.trim().toLowerCase(),cp=$('#cp').value,np=$('#np').value,rp=$('#rp').value,err=[];
+  if(n.split(/\s+/).length<2)err.push('Enter your full name (first and last at least).');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))err.push('Enter a valid email address.');
+  else if(S.students.some(function(x){return x!==st&&x.email===e})||S.admins.some(function(a){return a.email===e}))err.push('This email is already used by another account.');
+  if(np||cp||rp){if(cp!==st.pass)err.push('Current password is incorrect.');if(np.length<6)err.push('New password must be at least 6 characters.');else if(np!==rp)err.push('New password and confirmation do not match.')}
+  if(err.length)return draw({t:'bad',m:err},{n:n,e:e});
+  st.name=n;st.email=e;if(np)st.pass=np;save();draw({t:'ok',m:['Profile saved.'+(np?' Your password was changed.':'')]});
+  var w=document.querySelector('.who .nm');if(w)w.textContent=n}
+}
+draw()}
+</script></body></html>

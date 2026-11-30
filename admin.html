@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration - Course Registration</title><link rel="stylesheet" href="style.css"></head>
+<body><script src="app.js"></script>
+<main class="wrap" id="app"></main>
+<dialog id="dlg"><form id="fm" novalidate><div class="hd"><h2 id="dt">Add course</h2></div><div class="bd"><div id="fe"></div>
+<div class="row2"><div class="field"><label for="c_code">Course code</label><input id="c_code" placeholder="CS340"></div><div class="field"><label for="c_sec">Section</label><input id="c_sec" placeholder="1"></div></div>
+<div class="field"><label for="c_name">Course name</label><input id="c_name"></div>
+<div class="row2"><div class="field"><label for="c_ins">Instructor</label><input id="c_ins"></div><div class="field"><label for="c_room">Room</label><input id="c_room"></div></div>
+<div class="row2"><div class="field"><label for="c_days">Days</label><input id="c_days" placeholder="Sun, Tue"><div class="hint">Sun to Thu, comma separated.</div></div><div class="field"><label for="c_cr">Credit hours</label><input id="c_cr" type="number" min="1" max="4"></div></div>
+<div class="row2"><div class="field"><label for="c_st">Start</label><input id="c_st" type="time"></div><div class="field"><label for="c_en">End</label><input id="c_en" type="time"></div></div>
+<div class="field"><label for="c_cap">Capacity</label><input id="c_cap" type="number" min="1"><div class="hint" id="cph"></div></div>
+<div class="field" style="margin:0"><label for="c_desc">Description</label><textarea id="c_desc" rows="2"></textarea></div></div>
+<div class="ft"><button type="button" class="btn" id="cx">Cancel</button><button type="submit" class="btn pri">Save course</button></div></form></dialog>
+<dialog id="ds"><form id="sf" novalidate><div class="hd"><h2 id="sdt">Add student</h2></div><div class="bd"><div id="sfe"></div>
+<div class="field"><label for="s_name">Full name</label><input id="s_name"></div>
+<div class="row2"><div class="field"><label for="s_id">Student ID</label><input id="s_id" inputmode="numeric" maxlength="8" placeholder="8 digits"></div><div class="field"><label for="s_lvl">Level</label><select id="s_lvl"><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
+<div class="field"><label for="s_prog">Program</label><select id="s_prog"><option>Information Technology</option><option>Computer Science</option><option>Information Systems</option></select></div>
+<div class="field"><label for="s_email">University email</label><input id="s_email" type="email"></div>
+<div class="field" style="margin:0"><label for="s_pass">Password</label><input id="s_pass" type="text"><div class="hint" id="sph">At least 6 characters.</div></div></div>
+<div class="ft"><button type="button" class="btn" id="sx">Cancel</button><button type="submit" class="btn pri">Save student</button></div></form></dialog>
+<dialog id="dd"><div class="hd"><h2 id="ddt">Delete course</h2></div><div class="bd" id="dm"></div><div class="ft"><button type="button" class="btn" id="dn">Cancel</button><button type="button" class="btn dng" id="dy">Delete</button></div></dialog>
+<script>
+if(shell('admin','admin')){var edit=null,del=null,tab='courses',q='';
+function draw(){var tot=S.courses.reduce(function(a,c){return a+c.enrolled},0),cap=S.courses.reduce(function(a,c){return a+c.capacity},0),full=S.courses.filter(function(c){return left(c)<=0}).length;
+ var h='<div class="pagehead"><div><h1>Administration</h1><p class="muted">Fall 2026 registration</p></div>'+(tab==='courses'?'<button class="btn pri" id="add">Add course</button>':'<button class="btn pri" id="adds">Add student</button>')+'</div><div id="note"></div>'
+ +'<div class="grid g4" style="margin-bottom:16px"><div class="panel stat"><div class="n">'+S.courses.length+'</div><div class="l">Courses offered</div></div><div class="panel stat"><div class="n">'+S.students.length+'</div><div class="l">Registered students</div></div><div class="panel stat"><div class="n">'+Math.round(tot/cap*100)+'%</div><div class="l">Seats filled ('+tot+' of '+cap+')</div></div><div class="panel stat"><div class="n">'+full+'</div><div class="l">Full sections</div></div></div>'
+ +'<div class="tabs"><button class="'+(tab==='courses'?'on':'')+'" data-t="courses">Courses</button><button class="'+(tab==='students'?'on':'')+'" data-t="students">Students</button></div>';
+ if(tab==='courses'){var L=S.courses.filter(function(c){return!q||(c.code+c.name+c.instructor).toLowerCase().indexOf(q)>-1});
+  h+='<div class="toolbar"><input class="grow" id="q" value="'+esc(q)+'" placeholder="Search courses" aria-label="Search"></div><div class="panel"><div class="tablewrap">'+(L.length?'<table><thead><tr><th>Code</th><th>Course</th><th class="hide-s">Sec</th><th class="hide-s">Instructor</th><th class="hide-s">Time</th><th class="r">Enrolled</th><th></th></tr></thead><tbody>'+L.map(function(c){return'<tr><td class="code">'+c.code+'</td><td>'+esc(c.name)+'</td><td class="hide-s">'+c.section+'</td><td class="hide-s">'+esc(c.instructor)+'</td><td class="small hide-s">'+c.days.join(' / ')+' '+c.start+'-'+c.end+'</td><td class="r mono">'+c.enrolled+' / '+c.capacity+' '+(left(c)<=0?'<span class="tag bad">Full</span>':'')+'</td><td class="r" style="white-space:nowrap"><button class="btn sm" data-e="'+c.code+'">Edit</button> <button class="btn sm dng" data-x="'+c.code+'">Delete</button></td></tr>'}).join('')+'</tbody></table>':'<div class="empty"><h3>No courses found</h3><p>Nothing matches your search.</p></div>')+'</div></div>'}
+ else{h+='<div class="panel"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th class="hide-s">Program</th><th class="hide-s">Level</th><th class="r">Courses</th><th class="r">Credits</th><th></th></tr></thead><tbody>'+S.students.map(function(s){return'<tr><td class="mono">'+s.id+'</td><td>'+esc(s.name)+'<div class="small muted">'+esc(s.email)+'</div></td><td class="hide-s">'+esc(s.program)+'</td><td class="hide-s">'+s.level+'</td><td class="r mono">'+s.regs.length+'</td><td class="r mono">'+credits(s)+'</td><td class="r" style="white-space:nowrap"><button class="btn sm" data-se="'+s.id+'">Edit</button> <button class="btn sm dng" data-sx="'+s.id+'">Delete</button></td></tr>'}).join('')+'</tbody></table></div></div>'}
+ document.getElementById('app').innerHTML=h;
+ if($('#q')){var i=$('#q');i.oninput=function(){q=i.value.toLowerCase();var p=i.selectionStart;draw();$('#q').focus();$('#q').setSelectionRange(p,p)}}}
+var M=document.getElementById('app');
+var F=['code','sec','name','ins','room','days','cr','st','en','cap','desc'];
+function openForm(c){edit=c;$('#dt').textContent=c?'Edit '+c.code:'Add course';$('#fe').innerHTML='';
+ var v=c||{code:'',section:'',name:'',instructor:'',room:'',days:[],credits:3,start:'',end:'',capacity:40,desc:''};
+ $('#c_code').value=v.code;$('#c_code').disabled=!!c;$('#c_sec').value=v.section;$('#c_name').value=v.name;$('#c_ins').value=v.instructor;$('#c_room').value=v.room;$('#c_days').value=v.days.join(', ');$('#c_cr').value=v.credits;$('#c_st').value=v.start;$('#c_en').value=v.end;$('#c_cap').value=v.capacity;$('#c_desc').value=v.desc||'';
+ $('#cph').textContent=c?c.enrolled+' students are enrolled. Capacity cannot go below this.':'';$('#dlg').showModal()}
+document.addEventListener('click',function(e){var t=e.target;
+ if(t.id==='add')openForm(null);
+ if(t.id==='adds')openStu(null);
+ if(t.getAttribute('data-se'))openStu(stu(t.getAttribute('data-se')));
+ if(t.getAttribute('data-sx')){del=stu(t.getAttribute('data-sx'));$('#ddt').textContent='Delete student';$('#dm').innerHTML='<p>Delete student <b>'+esc(del.name)+'</b> ('+del.id+')?</p>'+(del.regs.length?'<p class="alert warn" style="margin:12px 0 0">Registered in '+del.regs.length+' courses. Their seats will be released.</p>':'<p class="muted small" style="margin-top:8px">No course registrations.</p>');$('#dd').showModal()}
+ if(t.getAttribute('data-e'))openForm(course(t.getAttribute('data-e')));
+ if(t.getAttribute('data-x')){$('#ddt').textContent='Delete course';del=course(t.getAttribute('data-x'));$('#dm').innerHTML='<p>Delete <b>'+del.code+' - '+esc(del.name)+'</b>?</p>'+(del.enrolled?'<p class="alert warn" style="margin:12px 0 0">'+del.enrolled+' students are registered. They will be removed from this course.</p>':'<p class="muted small" style="margin-top:8px">No students are registered.</p>');$('#dd').showModal()}
+ if(t.getAttribute('data-t')){tab=t.getAttribute('data-t');draw()}});
+$('#cx').onclick=function(){$('#dlg').close()};$('#dn').onclick=function(){$('#dd').close()};
+function stu(id){return S.students.filter(function(x){return x.id===id})[0]}
+var editS=null;
+function openStu(x){editS=x;$('#sdt').textContent=x?'Edit student':'Add student';$('#sfe').innerHTML='';var v=x||{name:'',id:'',level:1,program:'Information Technology',email:'',pass:''};
+ $('#s_name').value=v.name;$('#s_id').value=v.id;$('#s_id').disabled=!!x;$('#s_lvl').value=v.level;$('#s_prog').value=v.program;$('#s_email').value=v.email;$('#s_pass').value=x?'':'';$('#sph').textContent=x?'Leave empty to keep the current password.':'At least 6 characters.';$('#ds').showModal()}
+$('#sx').onclick=function(){$('#ds').close()};
+$('#sf').onsubmit=function(ev){ev.preventDefault();var n=$('#s_name').value.trim(),i=$('#s_id').value.trim(),e=$('#s_email').value.trim().toLowerCase(),p=$('#s_pass').value,err=[];
+ if(n.split(/\s+/).length<2)err.push('Enter the full name (first and last at least).');
+ if(!editS&&!/^\d{8}$/.test(i))err.push('Student ID must be 8 digits.');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))err.push('Enter a valid email address.');
+ if((!editS||p)&&p.length<6)err.push('Password must be at least 6 characters.');
+ if(!editS&&S.students.some(function(x){return x.id===i}))err.push('A student with this ID already exists.');
+ if(S.students.some(function(x){return x.email===e&&x!==editS}))err.push('This email is already used by another student.');
+ if(err.length){$('#sfe').innerHTML='<div class="alert bad" role="alert">'+err.map(esc).join('<br>')+'</div>';return}
+ if(editS){editS.name=n;editS.email=e;editS.level=+$('#s_lvl').value;editS.program=$('#s_prog').value;if(p)editS.pass=p}
+ else S.students.push({id:i,name:n,email:e,pass:p,program:$('#s_prog').value,level:+$('#s_lvl').value,gpa:0,regs:[]});
+ save();$('#ds').close();draw();toast((editS?'Updated ':'Added ')+n)};
+$('#dy').onclick=function(){if(S.students.indexOf(del)>-1){del.regs.forEach(function(c){var k=course(c);if(k&&k.enrolled>0)k.enrolled--});S.students=S.students.filter(function(x){return x!==del});save();$('#dd').close();draw();toast('Student deleted');return}
+ S.courses=S.courses.filter(function(c){return c!==del});S.students.forEach(function(s){s.regs=s.regs.filter(function(r){return r!==del.code})});save();$('#dd').close();draw();toast(del.code+' deleted')};
+$('#fm').onsubmit=function(ev){ev.preventDefault();function g(i){return $('#c_'+i).value.trim()}
+ var days=g('days').split(/[,\s]+/).filter(Boolean).map(function(d){return d.charAt(0).toUpperCase()+d.slice(1,3).toLowerCase()}),err=[];
+ if(!/^[A-Z]{2,4}\d{3}$/i.test(g('code')))err.push('Course code looks like CS340.');
+ if(!g('name'))err.push('Course name is required.');if(!g('sec'))err.push('Section is required.');
+ if(!days.length||days.some(function(d){return DAYS.indexOf(d)<0}))err.push('Days must be from Sun, Mon, Tue, Wed, Thu.');
+ if(!g('st')||!g('en')||g('en')<=g('st'))err.push('End time must be after start time.');
+ if(!(+g('cap')>0))err.push('Capacity must be at least 1.');if(edit&&+g('cap')<edit.enrolled)err.push('Capacity cannot be below the '+edit.enrolled+' enrolled students.');
+ if(!edit&&course(g('code').toUpperCase()))err.push('A course with this code already exists.');
+ if(err.length){$('#fe').innerHTML='<div class="alert bad" role="alert">'+err.map(esc).join('<br>')+'</div>';return}
+ var o=edit||{enrolled:0};o.code=edit?edit.code:g('code').toUpperCase();o.name=g('name');o.section=g('sec');o.instructor=g('ins')||'To be assigned';o.room=g('room')||'TBA';o.days=days;o.credits=+g('cr')||3;o.start=g('st');o.end=g('en');o.capacity=+g('cap');o.desc=g('desc');o.prereq=o.prereq||'None';
+ if(!edit)S.courses.push(o);save();$('#dlg').close();draw();toast((edit?'Updated ':'Added ')+o.code)};
+draw()}
+</script></body></html>

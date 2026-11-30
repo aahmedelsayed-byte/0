@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Course details - Course Registration</title><link rel="stylesheet" href="style.css"></head>
+<body><script src="app.js"></script>
+<main class="wrap" id="app"></main>
+<script>
+if(shell('courses','student')){
+function draw(note){var st=me(),c=course(qs('code')||'IT221');
+ if(!c){$('#app').innerHTML='<div class="panel empty"><h3>Course not found</h3><p>The course code in the link does not exist.</p><p style="margin-top:12px"><a class="btn" href="courses.html">Back to courses</a></p></div>';return}
+ var reg=st.regs.indexOf(c.code)>-1,k=clash(st,c);
+ var btn=reg?'<button class="btn dng" id="b" data-a="drop">Drop course</button>':'<button class="btn pri" id="b" data-a="reg">Register</button>';
+ $('#app').innerHTML='<div class="crumbs"><a href="courses.html">Courses</a> / '+c.code+'</div><div class="pagehead"><div><h1>'+c.code+' &middot; '+esc(c.name)+'</h1><p class="muted">Section '+c.section+' &middot; '+c.credits+' credit hours</p></div><div class="actions">'+btn+'</div></div>'+(note?'<div class="alert '+note.type+'" role="alert">'+esc(note.msg)+'</div>':'')
+ +(!reg&&left(c)<=0&&!note?'<div class="alert bad">This section is full. Registration is closed until a seat is released.</div>':'')
+ +(!reg&&k&&left(c)>0&&!note?'<div class="alert warn">Overlaps with '+k.code+', which you are registered in.</div>':'')
+ +'<div class="grid g2"><div class="panel"><header><h2>About this course</h2></header><div class="body"><p style="margin-bottom:20px">'+esc(c.desc)+'</p><dl class="kv"><dt>Instructor</dt><dd>'+esc(c.instructor)+'</dd><dt>Meets</dt><dd>'+c.days.join(' / ')+'</dd><dt>Time</dt><dd>'+fmt(c.start)+' - '+fmt(c.end)+'</dd><dt>Room</dt><dd>'+esc(c.room)+'</dd><dt>Prerequisite</dt><dd>'+esc(c.prereq)+'</dd><dt>Credit hours</dt><dd>'+c.credits+'</dd></dl></div></div>'
+ +'<div class="panel"><header><h2>Seats</h2>'+seatTag(c)+'</header><div class="body"><div class="stat" style="padding:0"><div class="n">'+Math.max(0,left(c))+'</div><div class="l">of '+c.capacity+' seats available</div></div>'+bar(c)+'<p class="small muted" style="margin-top:12px">Capacity is checked when you confirm registration.</p></div></div></div>'}
+$('#app').onclick=function(e){var a=e.target.getAttribute('data-a');if(!a)return;var c=qs('code')||'IT221';
+ if(a==='drop'&&!confirm('Drop '+c+'?'))return;draw(a==='reg'?register(c):drop(c))};
+draw()}
+</script></body></html>

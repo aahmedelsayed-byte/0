@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard - Course Registration</title><link rel="stylesheet" href="style.css"></head>
+<body><script src="app.js"></script>
+<main class="wrap" id="app"></main>
+<script>
+if(shell('dash','student')){var st=me(),regs=st.regs.map(course).filter(Boolean),cr=credits(st);
+var today=new Date('2026-11-30').getDay(); // demo date
+var next=regs.slice().sort(function(a,b){return mins(a.start)-mins(b.start)});
+var open=S.courses.filter(function(c){return left(c)>0&&st.regs.indexOf(c.code)<0}).length;
+$('#app').innerHTML='<div class="pagehead"><div><h1>Welcome, '+esc(st.name.split(' ')[0])+'</h1><p class="muted">'+esc(st.program)+' &middot; Level '+st.level+' &middot; ID '+st.id+'</p></div><a class="btn pri" href="courses.html">Browse courses</a></div>'
++'<div class="grid g4" style="margin-bottom:16px">'
++'<div class="panel stat"><div class="n">'+regs.length+'</div><div class="l">Registered courses</div></div>'
++'<div class="panel stat"><div class="n">'+cr+' <span class="muted" style="font-size:1rem;font-weight:400">/ '+MAXCR+'</span></div><div class="l">Credit hours this semester</div><div class="bar"><i style="width:'+Math.round(cr/MAXCR*100)+'%"></i></div></div>'
++'<div class="panel stat"><div class="n">'+open+'</div><div class="l">Courses with open seats</div></div>'
++'<div class="panel stat"><div class="n">'+st.gpa.toFixed(2)+'</div><div class="l">Cumulative GPA</div></div></div>'
++'<div class="grid g2"><div class="panel"><header><h2>Registered courses</h2><a href="schedule.html" class="small">View schedule</a></header>'
++(regs.length?'<div class="tablewrap"><table><thead><tr><th>Course</th><th class="hide-s">Instructor</th><th>Time</th><th class="r hide-s">Credits</th></tr></thead><tbody>'+regs.map(function(c){return'<tr><td><a class="code" href="course.html?code='+c.code+'">'+c.code+'</a><div class="small muted">'+esc(c.name)+'</div></td><td class="hide-s">'+esc(c.instructor)+'</td><td class="small">'+c.days.join(' / ')+'<br>'+fmt(c.start)+'</td><td class="r mono hide-s">'+c.credits+'</td></tr>'}).join('')+'</tbody></table></div>'
+:'<div class="empty"><h3>No courses yet</h3><p>You have not registered for any course this semester.</p><p style="margin-top:12px"><a class="btn pri" href="courses.html">Browse courses</a></p></div>')+'</div>'
++'<div class="panel"><header><h2>Notices</h2></header><div class="body"><div class="alert warn" style="margin-bottom:12px">Late registration fee applies after 10 December.</div><p class="small muted" style="margin-bottom:12px">CS301 section 1 and IT250 section L2 are full. Ask the department about waiting lists.</p><p class="small muted">Credit hour limit: '+MAXCR+' per semester. Schedule clashes are checked when you register.</p></div></div></div>'}
+</script></body></html>

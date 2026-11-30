@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in - Course Registration</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="login">
+<div class="side"><div style="font-weight:600">University Registrar</div><div><h1>Student Course Registration</h1><p>Browse the courses offered this semester, register or drop a course, and keep track of your weekly schedule.</p></div><div class="small" style="color:#9fb4c5">Fall 2026 &middot; Registration closes 10 December</div></div>
+<div class="main"><div class="box">
+<div class="tabs"><button type="button" id="t1" class="on">Sign in</button><button type="button" id="t2">Create account</button></div>
+<div id="msg"></div>
+<form id="f1" novalidate>
+<div class="field"><label for="u">University email or ID</label><input id="u" autocomplete="username" placeholder="20230417 or name@student.uni.edu.eg"></div>
+<div class="field"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password"></div>
+<button class="btn pri" style="width:100%" type="submit">Sign in</button>
+<p class="hint" style="margin-top:16px">Demo student: 20230417 / 1234 &nbsp;&middot;&nbsp; Demo administrator: registrar@uni.edu.eg / admin</p>
+</form>
+<form id="f2" novalidate hidden>
+<div class="field"><label for="n">Full name</label><input id="n" autocomplete="name"></div>
+<div class="row2"><div class="field"><label for="i">Student ID</label><input id="i" inputmode="numeric" maxlength="8" placeholder="8 digits"></div>
+<div class="field"><label for="l">Level</label><select id="l"><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
+<div class="field"><label for="g">Program</label><select id="g"><option>Information Technology</option><option>Computer Science</option><option>Information Systems</option></select></div>
+<div class="field"><label for="e">University email</label><input id="e" type="email" autocomplete="email"></div>
+<div class="field"><label for="w">Password</label><input id="w" type="password" autocomplete="new-password"><div class="hint">At least 6 characters.</div></div>
+<button class="btn pri" style="width:100%" type="submit">Create account</button>
+</form>
+</div></div></div>
+<script src="app.js"></script>
+<script>
+function show(t,m){$('#msg').innerHTML=m?'<div class="alert '+t+'" role="alert">'+esc(m)+'</div>':''}
+function tab(a){$('#t1').className=a?'on':'';$('#t2').className=a?'':'on';$('#f1').hidden=!a;$('#f2').hidden=a;show('',0)}
+$('#t1').onclick=function(){tab(true)};$('#t2').onclick=function(){tab(false)};
+$('#f1').onsubmit=function(ev){ev.preventDefault();var u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
+ if(!u||!p)return show('bad','Enter your university email or ID and your password.');
+ var a=S.admins.filter(function(x){return x.email===u&&x.pass===p})[0];
+ if(a){setSess({role:'admin',id:a.id});return location.href='admin.html'}
+ var s=S.students.filter(function(x){return(x.id===u||x.email===u)&&x.pass===p})[0];
+ if(!s)return show('bad','The ID or password is incorrect. Check them and try again.');
+ setSess({role:'student',id:s.id});location.href='dashboard.html'};
+$('#f2').onsubmit=function(ev){ev.preventDefault();var n=$('#n').value.trim(),i=$('#i').value.trim(),e=$('#e').value.trim().toLowerCase(),w=$('#w').value;
+ if(n.split(/\s+/).length<2)return show('bad','Enter your full name (first and last at least).');
+ if(!/^\d{8}$/.test(i))return show('bad','Student ID must be 8 digits.');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return show('bad','Enter a valid email address.');
+ if(w.length<6)return show('bad','Password must be at least 6 characters.');
+ if(S.students.some(function(x){return x.id===i||x.email===e}))return show('bad','An account with this ID or email already exists.');
+ S.students.push({id:i,name:n,email:e,pass:w,program:$('#g').value,level:+$('#l').value,gpa:0,regs:[]});save();
+ tab(true);$('#u').value=i;show('ok','Account created. Sign in with your ID and password.')};
+</script></body></html>

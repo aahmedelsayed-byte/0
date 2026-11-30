@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Courses - Course Registration</title><link rel="stylesheet" href="style.css"></head>
+<body><script src="app.js"></script>
+<main class="wrap"><div class="pagehead"><div><h1>Available courses</h1><p class="muted">Fall 2026 &middot; <span id="cnt"></span></p></div></div>
+<div id="note"></div>
+<div class="toolbar"><input class="grow" id="q" placeholder="Search by code, name or instructor" aria-label="Search"><select id="d" aria-label="Day"><option value="">All days</option></select><select id="a" aria-label="Availability"><option value="">All seats</option><option value="open">Open only</option><option value="full">Full only</option></select></div>
+<div class="panel"><div class="tablewrap" id="list"></div></div></main>
+<script>
+if(shell('courses','student')){var st=me();DAYS.forEach(function(d){$('#d').insertAdjacentHTML('beforeend','<option>'+d+'</option>')});
+function draw(){var q=$('#q').value.toLowerCase(),d=$('#d').value,a=$('#a').value;
+ var L=S.courses.filter(function(c){return(!q||(c.code+c.name+c.instructor).toLowerCase().indexOf(q)>-1)&&(!d||c.days.indexOf(d)>-1)&&(!a||(a==='open')===(left(c)>0))});
+ $('#cnt').textContent=L.length+' of '+S.courses.length+' courses';
+ if(!L.length){$('#list').innerHTML='<div class="empty"><h3>No courses match</h3><p>Try a different search or clear the filters.</p></div>';return}
+ $('#list').innerHTML='<table><thead><tr><th>Course</th><th class="hide-s">Sec</th><th class="hide-s">Instructor</th><th>Time</th><th class="hide-s">Room</th><th>Seats</th><th></th></tr></thead><tbody>'+L.map(function(c){var reg=st.regs.indexOf(c.code)>-1;
+ return'<tr><td><a class="code" href="course.html?code='+c.code+'">'+c.code+'</a><div class="small muted">'+esc(c.name)+' &middot; '+c.credits+' cr</div></td><td class="hide-s">'+c.section+'</td><td class="hide-s">'+esc(c.instructor)+'</td><td class="small">'+c.days.join(' / ')+'<br>'+fmt(c.start)+' - '+fmt(c.end)+'</td><td class="hide-s">'+esc(c.room)+'</td><td style="min-width:110px"><span class="mono small">'+c.enrolled+' / '+c.capacity+'</span> '+seatTag(c)+bar(c)+'</td><td class="r">'+(reg?'<span class="tag info">Registered</span>':'<button class="btn sm pri" data-r="'+c.code+'">Register</button>')+'</td></tr>'}).join('')+'</tbody></table>'}
+$('#list').onclick=function(e){var c=e.target.getAttribute('data-r');if(!c)return;var r=register(c);$('#note').innerHTML='<div class="alert '+r.type+'" role="alert">'+esc(r.msg)+'</div>';draw();window.scrollTo(0,0)};
+['q','d','a'].forEach(function(i){$('#'+i).oninput=draw});draw()}
+</script></body></html>
